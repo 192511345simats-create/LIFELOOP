@@ -1,0 +1,40 @@
+flowchart TB
+  subgraph FE["Frontend PWA (React 18 + Vite 6)"]
+    Pages["14 Route Pages\n(Home, Assistant, Memory, Documents,\nVault, Money, ImportantDays, Reminders,\nHousehold, Family, Settings, Auth)"]
+    Ctx["AuthContext & VoiceAssistantContext"]
+    SvcJS["api.js, speechService.js, pushService.js"]
+    SW["Service Worker (sw.js)\nStatic Cache + Web Push + Offline"]
+  end
+
+  subgraph BE["Backend (Java 21 + Spring Boot 3.4.2)"]
+    Security["SecurityConfig\nRateLimitFilter + SessionAuthenticationFilter\nArgon2PasswordEncoder + CSRF"]
+    Controllers["12 REST Controllers (/api/**)"]
+    Domain["Domain Services\nNote, Vault, Document, Money, ImportantDay,\nReminder, Household, Family, Notification"]
+    AI["AI Engine\nCompositeAssistantStrategy\nLocalRuleAssistantStrategy\nPersonalMemorySearchService\nAssistantActionExecutor"]
+    Crypto["Crypto & Push\nVaultCryptoService (AES-256-GCM)\nDocumentCryptoService (Envelope GCM)\nWebPushCryptoService + VapidKeyService"]
+    Sched["ReminderSchedulerService (60s poll)"]
+  end
+
+  subgraph Storage["Persistent Storage"]
+    MySQL[("MySQL 8.0\nFlyway V1 - V8 (25 app tables)")]
+    DocFS[("Private Filesystem\nSTORAGE_ROOT (.enc blobs)")]
+  end
+
+  subgraph OptExt["Optional Local / External Services"]
+    Ollama["Local Ollama (llama3.2:1b)"]
+    OCR["Tesseract OCR + Poppler CLI"]
+    PushSrv["Browser Push Service (FCM/WNS)"]
+  end
+
+  Pages --> Ctx --> SvcJS
+  SW -.-> Pages
+  SvcJS -->|"REST JSON / Multipart"| Security --> Controllers
+  Controllers --> Domain
+  Controllers --> AI
+  Domain --> Crypto
+  Domain --> MySQL
+  Domain --> DocFS
+  Sched --> Domain
+  AI -.->|"<<optional>>"| Ollama
+  Domain -.->|"<<optional>>"| OCR
+  Crypto -.->|"<<optional HTTPS>>"| PushSrv

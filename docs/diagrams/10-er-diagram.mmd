@@ -1,0 +1,355 @@
+erDiagram
+  %% ========================================================================
+  %% 1. AUTHENTICATION AND USERS (V1)
+  %% ========================================================================
+  users {
+    bigint id PK
+    varchar full_name
+    varchar email UK
+    varchar mobile_number
+    varchar password_hash
+    varchar role
+    varchar preferred_language
+    varchar timezone
+    boolean email_verified
+    boolean enabled
+    int failed_login_count
+    timestamp locked_until
+  }
+
+  user_sessions {
+    bigint id PK
+    bigint user_id FK
+    varchar token_hash UK
+    boolean remember_me
+    boolean revoked
+    timestamp expires_at
+  }
+
+  email_verification_tokens {
+    bigint id PK
+    bigint user_id FK
+    varchar token_hash UK
+    boolean used
+    timestamp expires_at
+  }
+
+  password_reset_tokens {
+    bigint id PK
+    bigint user_id FK
+    varchar token_hash UK
+    boolean used
+    timestamp expires_at
+  }
+
+  audit_logs {
+    bigint id PK
+    bigint user_id FK
+    varchar action
+    varchar resource_type
+    varchar resource_id
+    varchar ip_address
+    timestamp created_at
+  }
+
+  %% ========================================================================
+  %% 2. MEMORY AND SECURE DOCUMENTS (V1, V4)
+  %% ========================================================================
+  memory_notes {
+    bigint id PK
+    bigint owner_id FK
+    varchar title
+    text content
+    varchar category
+    boolean pinned
+    boolean archived
+    boolean deleted
+  }
+
+  documents {
+    bigint id PK
+    bigint owner_id FK
+    varchar display_name
+    varchar category
+    varchar mime_type
+    bigint file_size_bytes
+    varchar storage_relative_path UK
+    varchar content_sha256
+    varchar wrapped_dek_ciphertext
+    varchar ocr_status
+    date expiry_date
+    boolean deleted
+  }
+
+  %% ========================================================================
+  %% 3. PASSWORD VAULT (V2)
+  %% ========================================================================
+  vault_configs {
+    bigint id PK
+    bigint user_id FK "UK"
+    varchar kdf_salt
+    int kdf_memory_kb
+    int kdf_iterations
+    varchar wrapped_dek_ciphertext
+    int failed_unlock_count
+    timestamp locked_until
+  }
+
+  vault_credentials {
+    bigint id PK
+    bigint owner_id FK
+    varchar service_name UK
+    varchar category
+    text username_ciphertext
+    text password_ciphertext
+    varchar username_fingerprint UK
+    varchar password_fingerprint
+    int password_strength
+  }
+
+  %% ========================================================================
+  %% 4. MONEY MANAGEMENT (V3)
+  %% ========================================================================
+  financial_categories {
+    bigint id PK
+    bigint owner_id FK
+    varchar name
+    varchar category_type
+    boolean built_in
+  }
+
+  financial_records {
+    bigint id PK
+    bigint owner_id FK
+    bigint category_id FK
+    varchar record_type
+    varchar person_name
+    decimal amount
+    decimal repaid_amount
+    varchar currency
+    date transaction_date
+    date expected_repayment_date
+    varchar status
+    boolean deleted
+  }
+
+  repayments {
+    bigint id PK
+    bigint owner_id FK
+    bigint financial_record_id FK
+    decimal amount
+    date repayment_date
+    varchar idempotency_key UK
+  }
+
+  %% ========================================================================
+  %% 5. EVENTS, REMINDERS AND NOTIFICATIONS (V5, V6, V7)
+  %% ========================================================================
+  important_days {
+    bigint id PK
+    bigint owner_id FK
+    varchar title
+    date event_date
+    time event_time
+    varchar category
+    varchar recurrence_type
+    int reminder_offset_days
+    boolean deleted
+  }
+
+  reminders {
+    bigint id PK
+    bigint owner_id FK
+    bigint linked_important_day_id FK
+    varchar title
+    varchar category
+    varchar recurrence_type
+    int recurrence_interval
+    date start_date
+    date end_date
+    time due_time
+    varchar timezone
+    varchar status
+    timestamp next_due_at
+    boolean deleted
+  }
+
+  reminder_occurrences {
+    bigint id PK
+    bigint reminder_id FK "UK(reminder_id,scheduled_date)"
+    bigint owner_id FK
+    date scheduled_date UK
+    timestamp effective_due_at
+    varchar status
+    int follow_up_count
+    timestamp snoozed_until
+    bigint version
+  }
+
+  notifications {
+    bigint id PK
+    bigint owner_id FK
+    bigint reminder_id FK
+    bigint occurrence_id FK
+    varchar title
+    varchar type
+    varchar channel
+    varchar delivery_status
+    varchar dedupe_key UK
+    boolean is_read
+  }
+
+  push_subscriptions {
+    bigint id PK
+    bigint owner_id FK
+    varchar endpoint
+    varchar endpoint_hash UK
+    varchar p256dh_key
+    varchar auth_key
+    boolean active
+    int failure_count
+  }
+
+  notification_preferences {
+    bigint id PK
+    bigint user_id FK "UK"
+    boolean in_app_enabled
+    boolean push_enabled
+    boolean quiet_hours_enabled
+    time quiet_hours_start
+    time quiet_hours_end
+    varchar timezone
+  }
+
+  %% ========================================================================
+  %% 6. FAMILY COLLABORATION (V8)
+  %% ========================================================================
+  households {
+    bigint id PK
+    bigint owner_id FK
+    varchar name
+    varchar currency
+    boolean deleted
+  }
+
+  household_members {
+    bigint id PK
+    bigint household_id FK "UK(household_id,user_id)"
+    bigint user_id FK
+    varchar role
+    timestamp joined_at
+  }
+
+  household_invitations {
+    bigint id PK
+    bigint household_id FK
+    bigint invited_by_id FK
+    varchar invited_email
+    varchar role
+    varchar token_hash UK
+    varchar status
+    timestamp expires_at
+  }
+
+  household_shared_reminders {
+    bigint id PK
+    bigint household_id FK "UK(household_id,reminder_id)"
+    bigint reminder_id FK
+    bigint shared_by_id FK
+    bigint assigned_to_user_id FK
+  }
+
+  %% ========================================================================
+  %% 7. HOUSEHOLD MANAGEMENT (V8)
+  %% ========================================================================
+  household_assets {
+    bigint id PK
+    bigint owner_id FK
+    bigint household_id FK
+    bigint invoice_document_id FK
+    bigint warranty_document_id FK
+    bigint warranty_reminder_id FK
+    varchar name
+    varchar category
+    decimal purchase_price
+    date warranty_expiry_date
+    boolean shared_with_household
+    boolean deleted
+  }
+
+  household_repairs {
+    bigint id PK
+    bigint asset_id FK
+    bigint owner_id FK
+    varchar title
+    date service_date
+    decimal cost
+    varchar status
+    date next_service_date
+  }
+
+  household_items {
+    bigint id PK
+    bigint owner_id FK
+    bigint household_id FK
+    bigint assigned_to_user_id FK
+    bigint linked_reminder_id FK
+    varchar item_type
+    varchar title
+    decimal amount
+    date due_date
+    varchar recurrence_type
+    varchar status
+    boolean shared_with_household
+    boolean deleted
+  }
+
+  %% ========================================================================
+  %% VERIFIED FOREIGN KEY RELATIONSHIPS (43 FKs across 25 app tables)
+  %% ========================================================================
+  users ||--o{ user_sessions : "has sessions"
+  users ||--o{ email_verification_tokens : "has verification tokens"
+  users ||--o{ password_reset_tokens : "has reset tokens"
+  users o|--o{ audit_logs : "audited actor"
+  users ||--o{ memory_notes : "owns"
+  users ||--o{ documents : "owns"
+  users ||--o| vault_configs : "configures (1:1)"
+  users ||--o{ vault_credentials : "owns"
+  users o|--o{ financial_categories : "defines custom"
+  users ||--o{ financial_records : "owns"
+  users ||--o{ repayments : "records"
+  users ||--o{ important_days : "owns"
+  users ||--o{ reminders : "owns"
+  users ||--o{ reminder_occurrences : "owns"
+  users ||--o{ notifications : "receives"
+  users ||--o{ push_subscriptions : "registers"
+  users ||--o| notification_preferences : "configures (1:1)"
+  users ||--o{ households : "owns"
+  users ||--o{ household_members : "joins"
+  users ||--o{ household_invitations : "invites"
+  users ||--o{ household_assets : "owns"
+  users ||--o{ household_repairs : "logs"
+  users ||--o{ household_items : "owns"
+  users o|--o{ household_items : "assigned to"
+  users ||--o{ household_shared_reminders : "shares"
+  users o|--o{ household_shared_reminders : "assigned to"
+
+  financial_categories o|--o{ financial_records : "categorizes"
+  financial_records ||--o{ repayments : "has repayments"
+  important_days o|--o{ reminders : "linked event"
+  reminders ||--o{ reminder_occurrences : "schedules"
+  reminders o|--o{ notifications : "triggers"
+  reminder_occurrences o|--o{ notifications : "dispatches"
+
+  households ||--|{ household_members : "has members (M:N via join)"
+  households ||--o{ household_invitations : "sends"
+  households o|--o{ household_assets : "contains"
+  households o|--o{ household_items : "contains"
+  households ||--o{ household_shared_reminders : "shares"
+  reminders ||--o{ household_shared_reminders : "shared in (M:N via join)"
+
+  household_assets ||--o{ household_repairs : "repair history"
+  documents o|--o{ household_assets : "invoice_document_id"
+  documents o|--o{ household_assets : "warranty_document_id"
+  reminders o|--o{ household_assets : "warranty_reminder_id"
+  reminders o|--o{ household_items : "linked_reminder_id"

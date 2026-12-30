@@ -1,0 +1,194 @@
+classDiagram
+  class BaseEntity {
+    <<abstract>>
+    #Instant createdAt
+    #Instant updatedAt
+  }
+
+  class User {
+    +Long id
+    +String fullName
+    +String email
+    +String passwordHash
+    +Role role
+    +String preferredLanguage
+    +String timezone
+    +int failedLoginCount
+    +Instant lockedUntil
+  }
+
+  class MemoryNote {
+    +Long id
+    +String title
+    +String content
+    +NoteCategory category
+    +boolean pinned
+    +boolean archived
+  }
+
+  class VaultCredential {
+    +Long id
+    +String serviceName
+    +String encryptedUsername
+    +String encryptedPassword
+    +String nonce
+  }
+
+  class Document {
+    +Long id
+    +String displayName
+    +DocumentCategory category
+    +String storageKey
+    +LocalDate expiryDate
+    +OcrStatus ocrStatus
+  }
+
+  class FinancialRecord {
+    +Long id
+    +FinancialRecordType recordType
+    +String personName
+    +BigDecimal amount
+    +BigDecimal repaidAmount
+    +FinancialStatus status
+  }
+
+  class Repayment {
+    +Long id
+    +BigDecimal amount
+    +LocalDate repaymentDate
+  }
+
+  class ImportantDay {
+    +Long id
+    +String title
+    +EventCategory category
+    +LocalDate eventDate
+    +EventRecurrence recurrenceType
+  }
+
+  class Reminder {
+    +Long id
+    +String title
+    +ReminderRecurrence recurrenceType
+    +int recurrenceInterval
+    +LocalDate startDate
+    +LocalTime dueTime
+    +ReminderStatus status
+    +Instant nextDueAt
+  }
+
+  class ReminderOccurrence {
+    +Long id
+    +LocalDate scheduledDate
+    +Instant effectiveDueAt
+    +OccurrenceStatus status
+    +int followUpCount
+    +Instant snoozedUntil
+  }
+
+  class Household {
+    +Long id
+    +String name
+    +String currency
+    +boolean deleted
+  }
+
+  class HouseholdMember {
+    +Long id
+    +HouseholdRole role
+    +Instant joinedAt
+  }
+
+  class HouseholdInvitation {
+    +Long id
+    +String invitedEmail
+    +HouseholdRole role
+    +String tokenHash
+    +InvitationStatus status
+    +Instant expiresAt
+  }
+
+  class HouseholdAsset {
+    +Long id
+    +String name
+    +AssetCategory category
+    +BigDecimal purchasePrice
+    +LocalDate warrantyExpiryDate
+    +boolean sharedWithHousehold
+  }
+
+  class HouseholdRepair {
+    +Long id
+    +String title
+    +LocalDate serviceDate
+    +BigDecimal cost
+    +RepairStatus status
+  }
+
+  class HouseholdItem {
+    +Long id
+    +HouseholdItemType itemType
+    +String title
+    +BigDecimal amount
+    +HouseholdRecurrence recurrenceType
+    +HouseholdItemStatus status
+    +boolean sharedWithHousehold
+  }
+
+  class AssistantStrategy {
+    <<interface>>
+    +processMessage(userId, request, ip) AssistantMessageResponse
+  }
+
+  class CompositeAssistantStrategy {
+    +processMessage(userId, request, ip) AssistantMessageResponse
+  }
+
+  class LocalRuleAssistantStrategy {
+    +processMessage(userId, request, ip) AssistantMessageResponse
+  }
+
+  class AiProviderClient {
+    <<interface>>
+    +isEnabled() boolean
+    +generateReply(systemPrompt, userPrompt) String
+  }
+
+  class OllamaProviderClient {
+    +isEnabled() boolean
+    +generateReply(systemPrompt, userPrompt) String
+  }
+
+  BaseEntity <|-- User
+  BaseEntity <|-- MemoryNote
+  BaseEntity <|-- VaultCredential
+  BaseEntity <|-- Document
+  BaseEntity <|-- FinancialRecord
+  BaseEntity <|-- ImportantDay
+  BaseEntity <|-- Reminder
+  BaseEntity <|-- Household
+  BaseEntity <|-- HouseholdAsset
+
+  User "1" --> "0..*" MemoryNote : owns
+  User "1" --> "0..*" VaultCredential : owns
+  User "1" --> "0..*" Document : owns
+  User "1" --> "0..*" FinancialRecord : owns
+  User "1" --> "0..*" ImportantDay : owns
+  User "1" --> "0..*" Reminder : owns
+  FinancialRecord "1" *-- "0..*" Repayment : repayments
+  Reminder "1" *-- "0..*" ReminderOccurrence : occurrences
+  Reminder "0..*" --> "0..1" ImportantDay : linkedEvent
+
+  Household "1" *-- "1..*" HouseholdMember : members
+  Household "1" *-- "0..*" HouseholdInvitation : invitations
+  Household "1" o-- "0..*" HouseholdAsset : sharedAssets
+  Household "1" o-- "0..*" HouseholdItem : sharedItems
+  HouseholdAsset "1" *-- "0..*" HouseholdRepair : repairs
+  HouseholdAsset "0..*" --> "0..1" Document : invoice/warranty
+  HouseholdAsset "0..*" --> "0..1" Reminder : warrantyReminder
+
+  AssistantStrategy <|.. CompositeAssistantStrategy
+  AssistantStrategy <|.. LocalRuleAssistantStrategy
+  CompositeAssistantStrategy --> LocalRuleAssistantStrategy
+  CompositeAssistantStrategy --> AiProviderClient
+  AiProviderClient <|.. OllamaProviderClient

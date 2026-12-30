@@ -1,0 +1,42 @@
+flowchart LR
+  User(["Standard User"])
+  Owner(["Household Owner / Admin"])
+  Member(["Household Member"])
+  Ollama(["Local Ollama LLM (Optional)"])
+  PushSvc(["Browser Push Service (HTTPS)"])
+
+  subgraph LIFELOOP["LIFELOOP System Boundary"]
+    UC_Auth["Register, Sign In, Manage Sessions & Change Password"]
+    UC_Memory["Manage Personal Notes (My Memory)"]
+    UC_Vault["Setup/Unlock Password Vault & Reveal Credentials"]
+    UC_Docs["Upload Encrypted Documents, Run OCR & Query Metadata"]
+    UC_Money["Track Lent/Borrowed Money, Repayments & Expenses"]
+    UC_Events["Manage Important Days & Yearly Recurrence"]
+    UC_Reminders["Schedule Recurring Reminders, Snooze & Complete"]
+    UC_AI["Converse with AI Companion & Voice Wake ('Hey LIFELOOP')"]
+    UC_Search["Search Personal Memory Across Modules"]
+    UC_House["Manage Household Assets, Repairs, Bills & Subscriptions"]
+    UC_Family["Create Household, Invite Members & Assign Roles"]
+    UC_Share["Explicitly Share Assets, Tasks & Reminders"]
+    UC_Notify["Receive In-App & Web Push Notifications"]
+  end
+
+  User --> UC_Auth
+  User --> UC_Memory
+  User --> UC_Vault
+  User --> UC_Docs
+  User --> UC_Money
+  User --> UC_Events
+  User --> UC_Reminders
+  User --> UC_AI
+  User --> UC_Search
+  User --> UC_House
+  User --> UC_Notify
+
+  Owner --> UC_Family
+  Owner --> UC_Share
+  Member --> UC_Share
+  Member --> UC_House
+
+  UC_AI -.->|"<<optional>> open-ended / grounded phrasing"| Ollama
+  UC_Notify -.->|"<<async>> RFC 8291/8292"| PushSvc

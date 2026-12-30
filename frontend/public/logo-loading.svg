@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" fill="none" role="img" aria-label="LIFELOOP Loading">
+  <defs>
+    <linearGradient id="llLoadGrad" x1="10" y1="12" x2="110" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4C1D95" />
+      <stop offset="50%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#A78BFA" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M60 36C52.1 24.4 44.3 17.5 34.5 17.5C23.5 17.5 16 25.8 16 36C16 46.2 23.5 54.5 34.5 54.5C44.3 54.5 52.1 47.6 60 36C67.9 24.4 75.7 17.5 85.5 17.5C96.5 17.5 104 25.8 104 36C104 46.2 96.5 54.5 85.5 54.5C75.7 54.5 67.9 47.6 60 36Z"
+    stroke="#EAE2FE"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M60 36C52.1 24.4 44.3 17.5 34.5 17.5C23.5 17.5 16 25.8 16 36C16 46.2 23.5 54.5 34.5 54.5C44.3 54.5 52.1 47.6 60 36C67.9 24.4 75.7 17.5 85.5 17.5C96.5 17.5 104 25.8 104 36C104 46.2 96.5 54.5 85.5 54.5C75.7 54.5 67.9 47.6 60 36Z"
+    stroke="url(#llLoadGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-dasharray="90 200"
+  >
+    <animate attributeName="stroke-dashoffset" from="290" to="0" dur="1.8s" repeatCount="indefinite" />
+  </path>
+</svg>

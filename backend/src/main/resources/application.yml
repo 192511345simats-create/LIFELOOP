@@ -1,0 +1,93 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: lifeloop-backend
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3307}/${DB_NAME:lifeloop}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 15000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+lifeloop:
+  cors:
+    allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
+  security:
+    session-cookie-name: LIFELOOP_SESSION
+    session-cookie-secure: ${SESSION_COOKIE_SECURE:false}
+    session-ttl-hours: 24
+    remember-me-ttl-days: 30
+    max-failed-logins: 5
+    lockout-minutes: 15
+    rate-limit-per-minute: 30
+    expose-dev-tokens: ${EXPOSE_DEV_TOKENS:false}
+  timezone:
+    default: Asia/Kolkata
+  vault:
+    master-pepper: ${VAULT_MASTER_PEPPER:}
+    unlock-ttl-minutes: 5
+    max-failed-unlocks: 5
+    lockout-minutes: 15
+    kdf-memory-kb: 19456
+    kdf-iterations: 2
+    kdf-parallelism: 1
+  documents:
+    encryption-key: ${DOC_ENCRYPTION_KEY:}
+    storage-root: ${STORAGE_ROOT:./storage/documents}
+    max-file-size-bytes: 10485760
+    ocr-enabled: ${OCR_ENABLED:true}
+    tesseract-path: ${TESSERACT_PATH:tesseract}
+    pdftotext-path: ${PDFTOTEXT_PATH:pdftotext}
+    pdftoppm-path: ${PDFTOPPM_PATH:pdftoppm}
+    ocr-languages: ${OCR_LANGUAGES:eng}
+    pdf-max-ocr-pages: ${PDF_MAX_OCR_PAGES:5}
+    ocr-timeout-seconds: 25
+  scheduler:
+    enabled: ${REMINDER_SCHEDULER_ENABLED:true}
+    poll-ms: ${REMINDER_POLL_MS:60000}
+    initial-delay-ms: 15000
+    missed-grace-hours: ${REMINDER_MISSED_GRACE_HOURS:24}
+  notifications:
+    vapid:
+      public-key: ${LIFELOOP_VAPID_PUBLIC_KEY:}
+      private-key: ${LIFELOOP_VAPID_PRIVATE_KEY:}
+      subject: ${LIFELOOP_VAPID_SUBJECT:mailto:noreply@lifeloop.local}
+  ai:
+    provider: ${AI_PROVIDER:local}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:llama3.2:1b}
+      timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:30}
+
+logging:
+  level:
+    root: INFO
+    com.lifeloop: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

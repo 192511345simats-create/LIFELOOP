@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+target/
+backend/target/
+
+# Builds
+dist/
+frontend/dist/
+build/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.jks
+*.pfx
+application-local.yml
+application-local.properties
+
+# Local Database Backups
+*.dump
+*.bak
+*.sql.gz
+dumps/
+backups/
+
+# Local Storage / Uploaded Private Documents
+storage/
+uploads/
+backend/storage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+logs/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

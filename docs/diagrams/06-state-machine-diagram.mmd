@@ -1,0 +1,22 @@
+stateDiagram-v2
+  [*] --> ACTIVE : createReminder()
+
+  state ACTIVE {
+    [*] --> PENDING : Seed initial occurrence\n(RecurrenceCalculator)
+    PENDING --> SENT : ReminderSchedulerService\ndispatches notification
+    PENDING --> MISSED : Now > effectiveDueAt\n+ missedGraceHours (24h)
+    SENT --> SNOOZED : snooze(minutes)\nsets snoozedUntil
+    SNOOZED --> PENDING : snoozedUntil reached
+    SENT --> SENT : followUp sweep\n(followUpCount < maxFollowUpAttempts)
+    PENDING --> COMPLETED : completeOccurrence()
+    SENT --> COMPLETED : completeOccurrence()
+    MISSED --> COMPLETED : completeOccurrence()
+    COMPLETED --> PENDING : If recurring & before endDate\nseed next PENDING occurrence
+    PENDING --> CANCELLED : deleteReminder()
+  }
+
+  ACTIVE --> PAUSED : pauseReminder()
+  PAUSED --> ACTIVE : resumeReminder()\n(idempotent if PENDING exists)
+  ACTIVE --> COMPLETED : ONCE occurrence completed
+  ACTIVE --> CANCELLED : deleteReminder()
+  PAUSED --> CANCELLED : deleteReminder()

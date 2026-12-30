@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" fill="none" role="img" aria-label="LIFELOOP Logo">
+  <defs>
+    <linearGradient id="llMainTile" x1="12" y1="12" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B21B6" />
+      <stop offset="55%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <linearGradient id="llMainLoop" x1="22" y1="34" x2="74" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EDE9FE" />
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="76" height="76" rx="22" fill="url(#llMainTile)" />
+  <path
+    d="M48 48C42.6 40.3 37.4 35.8 31.4 35.8C24.8 35.8 20.5 41.2 20.5 48C20.5 54.8 24.8 60.2 31.4 60.2C37.4 60.2 42.6 55.7 48 48C53.4 40.3 58.6 35.8 64.6 35.8C71.2 35.8 75.5 41.2 75.5 48C75.5 54.8 71.2 60.2 64.6 60.2C58.6 60.2 53.4 55.7 48 48Z"
+    stroke="url(#llMainLoop)"
+    stroke-width="6.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="64.6" cy="48" r="2.7" fill="#DDD6FE" />
+  <text
+    x="104"
+    y="51"
+    fill="#161129"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif"
+    font-size="34"
+    font-weight="800"
+    letter-spacing="-0.03em"
+  >LIFE<tspan fill="#6D28D9">LOOP</tspan></text>
+  <text
+    x="105"
+    y="72"
+    fill="#6F6490"
+    font-family="'Inter', system-ui, sans-serif"
+    font-size="12.5"
+    font-weight="500"
+    letter-spacing="0.04em"
+  >Remember • Remind • Live Better.</text>
+</svg>

@@ -1,0 +1,31 @@
+flowchart TB
+  alice["alice : User\nid=101, email='alice@example.com'\npreferredLanguage='en', timezone='Asia/Kolkata'"]
+  bob["bob : User\nid=102, email='bob@example.com'\npreferredLanguage='ta-IN', timezone='Asia/Kolkata'"]
+
+  hh["sharmaHome : Household\nid=12, name='Sharma Home', currency='INR'"]
+  m1["m1 : HouseholdMember\nrole=OWNER, joinedAt=2026-12-01"]
+  m2["m2 : HouseholdMember\nrole=MEMBER, joinedAt=2026-12-02"]
+
+  doc["fridgeDoc : Document\nid=45, displayName='LG Invoice.pdf'\ncategory=WARRANTIES, ocrStatus=COMPLETED"]
+  fridge["fridge : HouseholdAsset\nid=21, name='LG Refrigerator'\npurchasePrice=42000.00, sharedWithHousehold=true"]
+  repair["fanRepair : HouseholdRepair\nid=8, title='Cooling Fan Check'\ncost=1500.00, status=PENDING"]
+  bill["ebBill : HouseholdItem\nid=33, itemType=BILL, title='Electricity Bill'\namount=2400.00, recurrenceType=MONTHLY"]
+  rem["warrantyRem : Reminder\nid=77, title='LG Refrigerator Warranty Expiry'\nrecurrenceType=ONCE, status=ACTIVE"]
+  occ["occ1 : ReminderOccurrence\nid=110, status=PENDING, followUpCount=0"]
+
+  alice -->|"owner"| hh
+  hh --> m1
+  hh --> m2
+  m1 --> alice
+  m2 --> bob
+
+  alice -->|"owner (private)"| doc
+  alice -->|"owner"| fridge
+  hh -->|"sharedWithHousehold=true"| fridge
+  fridge -.->|"invoiceDocument (owner-only view)"| doc
+  fridge --> repair
+  fridge -->|"warrantyReminder"| rem
+  rem --> occ
+
+  hh --> bill
+  bill -->|"assignedTo"| bob

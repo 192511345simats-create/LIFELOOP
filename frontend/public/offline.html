@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6D28D9" />
+    <title>Offline — LIFELOOP</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F5F3FF;
+        color: #1E1B4B;
+        padding: 24px;
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #DDD6FE;
+        border-radius: 24px;
+        padding: 36px 28px;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(76, 29, 149, 0.08);
+      }
+      .logo {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 20px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #7C3AED, #4C1D95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      h1 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+      p { font-size: 14px; line-height: 1.55; color: #5B5A7A; margin-bottom: 14px; }
+      .note {
+        font-size: 12px;
+        background: #F5F3FF;
+        border: 1px solid #DDD6FE;
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #4C1D95;
+        margin-bottom: 22px;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 12px;
+        background: #6D28D9;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 11px 22px;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:hover { background: #5B21B6; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="48" height="48" fill="none">
+          <path d="M50 50 C42 32, 16 32, 16 50 C16 68, 42 68, 50 50 C58 32, 84 32, 84 50 C84 68, 58 68, 50 50 Z"
+                stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="50" cy="50" r="4" fill="#C4B5FD" />
+        </svg>
+      </div>
+      <h1>You&rsquo;re offline</h1>
+      <p>LIFELOOP can&rsquo;t reach the server right now. Check your internet connection and try again.</p>
+      <div class="note">
+        For your privacy, personal notes, passwords, money records, and encrypted documents are never cached offline.
+      </div>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+flowchart TD
+  Start(["Start"]) --> CheckAuth{"Valid LIFELOOP_SESSION\ncookie?"}
+  CheckAuth -->|No| AuthPage["Open /login or /register\n(Argon2id + CSRF)"]
+  AuthPage --> CheckAuth
+  CheckAuth -->|Yes| ChooseMode{"Interaction Mode?"}
+
+  ChooseMode -->|"Direct Module UI"| ModuleUI["Open /memory, /vault, /documents,\n/money, /household, /family, /reminders"]
+  ModuleUI --> ValidateAPI["Controller + Service Validation\n& Ownership/RBAC Check"]
+  ValidateAPI --> PersistDB["Persist in MySQL 8.0\n(+ AES-256-GCM if Vault/Document)"]
+  PersistDB --> Audit["Record AuditLog Event"] --> End(["Done"])
+
+  ChooseMode -->|"AI Chat or Voice Input"| VoiceCheck["Optional Web Speech STT\n('Hey LIFELOOP' wake word)"]
+  VoiceCheck --> SendMsg["POST /api/assistant/message"]
+  SendMsg --> Guardrail{"Security Guardrail\n(Vault / Private Doc)?"}
+  Guardrail -->|Yes| SafeRedirect["Return safe redirect\n(never expose secrets)"] --> End
+  Guardrail -->|No| IntentType{"Intent Classification"}
+
+  IntentType -->|"Missing Info"| SlotFill["Ask follow-up question\n(ConversationContextStore)"] --> SendMsg
+  IntentType -->|"Personal Search"| SearchDB["PersonalMemorySearchService\n(authorized DB query)"] --> Clarify{"Multiple hits?"}
+  Clarify -->|Yes| Numbered["Return numbered options\n(SEARCH_CLARIFICATION)"] --> SendMsg
+  Clarify -->|No| Formulate["Optional Ollama grounded phrasing\n(or local deterministic reply)"] --> End
+
+  IntentType -->|"Create / Update Action"| ConfirmPrompt["Present extracted summary\n(requiresConfirmation=true)"]
+  ConfirmPrompt --> UserDecision{"User confirms?"}
+  UserDecision -->|No / Cancel| ClearCtx["Clear ConversationContextStore"] --> End
+  UserDecision -->|Yes| ExecAction["AssistantActionExecutor\n-> Note/Money/Event/ReminderService"] --> PersistDB

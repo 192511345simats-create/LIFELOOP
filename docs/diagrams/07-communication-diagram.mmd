@@ -1,0 +1,21 @@
+flowchart LR
+  UI["1: React UI\n(api.js / pushService.js)"]
+  Sec["2: SecurityFilterChain\n(RateLimitFilter,\nSessionAuthenticationFilter)"]
+  Ctrl["3: REST Controllers\n(ReminderController /\nHouseholdController)"]
+  Svc["4: Domain Services\n(ReminderServiceImpl /\nHouseholdServiceImpl)"]
+  Repo["5: Spring Data JPA\nRepositories"]
+  DB[("6: MySQL 8.0\n(lifeloop)")]
+  Sched["7: ReminderSchedulerService\n(@Scheduled 60s)"]
+  Notif["8: NotificationServiceImpl"]
+  InApp["9a: InAppNotificationChannel"]
+  WebPush["9b: WebPushNotificationChannel\n(WebPushCryptoService + VapidKeyService)"]
+
+  UI -->|"1. HTTP + Cookie + X-XSRF-TOKEN"| Sec
+  Sec -->|"2. Authenticated Principal"| Ctrl
+  Ctrl -->|"3. Validated DTO"| Svc
+  Svc -->|"4. Entity Query / Save"| Repo
+  Repo -->|"5. SQL / Transactions"| DB
+  Sched -->|"6. Poll due PENDING/SNOOZED"| Repo
+  Sched -->|"7. Dispatch due occurrence"| Notif
+  Notif -->|"8a. Persist Notification"| InApp
+  Notif -->|"8b. Encrypt & POST RFC 8291/8292"| WebPush

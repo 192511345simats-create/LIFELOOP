@@ -1,0 +1,38 @@
+sequenceDiagram
+  autonumber
+  actor User
+  participant UI as AssistantPage (React)
+  participant Ctrl as AssistantController
+  participant Comp as CompositeAssistantStrategy
+  participant Rules as LocalRuleAssistantStrategy
+  participant Ctx as ConversationContextStore
+  participant Exec as AssistantActionExecutor
+  participant NoteSvc as NoteService
+  participant RemSvc as ReminderService
+  participant DB as MySQL 8.0
+  participant Audit as AuditEventListener
+
+  User->>UI: "Remind me to pay EB bill on 5th of every month"
+  UI->>Ctrl: POST /api/assistant/message (cookie + X-XSRF-TOKEN)
+  Ctrl->>Comp: processMessage(userId, request, ip)
+  Comp->>Rules: processMessage(userId, request, ip)
+  Rules->>Ctx: putPendingConfirmation(userId, PendingAction, lang)
+  Rules-->>Comp: AssistantMessageResponse(requiresConfirmation=true)
+  Comp-->>Ctrl: return confirmation prompt (bypasses LLM write)
+  Ctrl-->>UI: 200 OK (draft summary + Confirm/Cancel)
+
+  User->>UI: Clicks "Confirm & Save" (or replies "Yes")
+  UI->>Ctrl: POST /api/assistant/confirm (PendingAction)
+  Ctrl->>Exec: execute(userId, request, ip)
+  alt actionType == CREATE_NOTE
+    Exec->>NoteSvc: createNote(userId, NoteRequest, ip)
+    NoteSvc->>DB: INSERT INTO memory_notes
+  else actionType == CREATE_REMINDER
+    Exec->>RemSvc: createReminder(userId, ReminderRequest, ip)
+    RemSvc->>DB: INSERT INTO reminders & reminder_occurrences
+  end
+  Exec->>Audit: publishEvent(AuditDomainEvent)
+  Audit->>DB: INSERT INTO audit_logs
+  Exec-->>Ctrl: AssistantConfirmResponse(saved=true, route)
+  Ctrl->>Ctx: clear(userId)
+  Ctrl-->>UI: 200 OK ("Saved & scheduled")
