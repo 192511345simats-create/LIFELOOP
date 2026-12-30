@@ -1,0 +1,45 @@
+# Git & local metadata
+.git/
+.gitignore
+README.md
+docs/
+
+# Environment & Secrets (never copy into image)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.jks
+*.pfx
+application-local.yml
+application-local.properties
+
+# Local storage & database backups
+storage/
+uploads/
+backend/storage/
+dumps/
+backups/
+*.dump
+*.bak
+*.sql.gz
+
+# Local dependencies & build artifacts
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+build/
+target/
+backend/target/
+
+# Logs & IDEs
+*.log
+logs/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
